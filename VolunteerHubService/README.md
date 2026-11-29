@@ -93,7 +93,7 @@ The service is coded in `src/main/java/volunteerhub` and runs on Payara 7.2026.8
    ```
    docker compose up -d
    ```
-   The service is at `http://localhost:8080/VolunteerHubService/` and the web app at `http://localhost:8080/VolunteerHubWebapp-1.0-SNAPSHOT/`. Stop it with `docker compose down`.
+   The service is at `http://localhost:8080/VolunteerHubService/` and the web app at `http://localhost:8080/VolunteerHubWebapp/`. Stop it with `docker compose down`.
 4. In Postman: Import the collection, run `0 · Setup / Reset demo data`, then the folders in order.
 
 You can also deploy from IntelliJ with a Payara Server Remote run configuration (How-to 3.4, steps 7 to 13): admin port 4848, user `admin`, password `admin`. Only one Payara can run at a time, because they all use port 8080.

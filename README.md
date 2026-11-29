@@ -33,23 +33,38 @@ The contact people and emails of the organisations are made up.
 
 ## Web app (Phase 2)
 
-Pages: Home (events with filters), Event (details + weather), Log in, Sign up, My profile (volunteer),
-My events and Create / edit event (organisation), Administration (admin).
+Jakarta Faces pages with PrimeFaces components. The web app never touches the data directly:
+every action goes through the REST service (`VolunteerHubService.java` in the web app is the REST client).
 
-Changes in the latest version:
+### Everyone
+- **Home**: the published events, filtered by category (drop-down) and city (autocomplete).
+- **Event page**: details, status, weather forecast from Open-Meteo when the event is less than 16 days away,
+  and an "Apply" button that opens the organiser's volunteer page while recruitment is open.
+- **Sign up** as a volunteer or an organisation (radio buttons, the organisation fields appear when needed), **Log in**.
 
-- Each protected page checks the role before it is shown: Profile for volunteers, My events and
-  Create event for organisations, Administration for admins. Anyone else is sent to the login page.
-- An organisation can only edit its own events.
-- Own error page (unknown page, missing event, expired session) instead of the server error.
-- The event page shows the status. "Apply" is only shown while the event is open, volunteers can save
-  the event from there and the organisation that posted it gets an "Edit" button. "Back" returns to
-  the previous page.
-- Profile: saved events and recommendations are two separate cards, with a clearer message when nothing
-  new matches the preferences.
-- Dates can't be picked in the past when creating an event.
-- Same date format (dd.MM.yyyy) everywhere, also in the weather message.
-- Colours of the PrimeFaces components matched to the app (teal instead of the default blue).
-- Links between Log in and Sign up, logged in users are sent home from these two pages.
-- No session id in the URL anymore.
-- Demo data replaced by real events (see above).
+### Volunteer
+- Save events with the star on the home page or on the event page.
+- **My profile**: preferred categories (checkbox menu) and city, saved events, and recommendations.
+  Recommended events are also tagged and shown first on the home page.
+
+### Organisation
+- **My events**: table of its events with their status, to view, edit, close the recruitment or delete them
+  (with a confirmation dialog).
+- **Create / edit an event**: the address field suggests real Swiss addresses, dates are picked in a calendar.
+  A new or edited event waits for an administrator before it is published.
+
+### Administrator
+- **Administration** in three tabs: pending events to accept or refuse, all events, and all accounts
+  to suspend, reactivate or remove.
+
+### Rules in the web app
+- Each page checks the role before it is shown, anyone else is sent to the login page.
+  An organisation can only edit its own events.
+- Unknown pages, missing events and expired sessions show a VolunteerHub error page instead of the server one.
+- Dates are shown as dd.MM.yyyy everywhere.
+
+### PrimeFaces components used
+Basic: `outputLabel`, `inputText`, `commandButton`.
+Extra: `selectOneMenu`, `autoComplete`, `dataTable`, `tabView`, `datePicker`, `inputNumber`, `inputTextarea`,
+`password` (with strength feedback), `selectOneRadio`, `selectCheckboxMenu`, `confirmDialog`, `linkButton`,
+`tag`, `messages`.
