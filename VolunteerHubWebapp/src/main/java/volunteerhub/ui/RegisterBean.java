@@ -44,7 +44,7 @@ public class RegisterBean implements Serializable {
             return loginBean.login();
         } catch (Exception e) {
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Sign up failed", e.getMessage()));
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Sign up failed: " + e.getMessage(), null));
             return null;
         }
     }
