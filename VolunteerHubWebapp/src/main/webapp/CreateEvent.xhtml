@@ -38,10 +38,10 @@
 
                         <p:outputLabel for="start" value="Start date"/>
                         <p:datePicker id="start" value="#{createEventBean.startDate}"
-                                      pattern="dd.MM.yyyy" required="true"/>
+                                      pattern="dd.MM.yyyy" mindate="#{createEventBean.today}" required="true"/>
                         <p:outputLabel for="end" value="End date"/>
                         <p:datePicker id="end" value="#{createEventBean.endDate}"
-                                      pattern="dd.MM.yyyy" required="true"/>
+                                      pattern="dd.MM.yyyy" mindate="#{createEventBean.today}" required="true"/>
 
                         <p:outputLabel for="vol" value="Volunteers needed"/>
                         <p:inputNumber id="vol" value="#{createEventBean.volunteersNeeded}"
@@ -51,8 +51,10 @@
                         <p:inputText id="link" value="#{createEventBean.recruitmentLink}" required="true"/>
                     </div>
                 </div>
-                <p:commandButton value="Save" action="#{createEventBean.save}" update="createForm"/>
-                <h:link outcome="MyEvents" value="Cancel" styleClass="vh-btn vh-btn-outline"/>
+                <div class="vh-actions">
+                    <p:commandButton value="Save" action="#{createEventBean.save}" update="createForm"/>
+                    <h:link outcome="MyEvents" value="Cancel" styleClass="vh-btn vh-btn-outline"/>
+                </div>
                 <div class="vh-meta">* required fields. The event stays pending until an administrator accepts it.</div>
             </div>
         </h:form>

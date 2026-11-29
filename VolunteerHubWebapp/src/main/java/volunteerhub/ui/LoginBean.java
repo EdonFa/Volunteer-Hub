@@ -39,6 +39,19 @@ public class LoginBean implements Serializable {
         return "Home?faces-redirect=true";
     }
 
+    // used by the protected pages: wrong role or not logged in -> login page
+    public String requireRole(String role) {
+        if (isLoggedIn() && role.equals(user.getRole())) {
+            return null;   // right role, stay on the page
+        }
+        return "Login?faces-redirect=true";
+    }
+
+    // login and sign up pages are useless once you're logged in
+    public String redirectIfLoggedIn() {
+        return isLoggedIn() ? "Home?faces-redirect=true" : null;
+    }
+
     public boolean isLoggedIn() { return user != null; }
     public boolean isVolunteer() { return isLoggedIn() && "VOLUNTEER".equals(user.getRole()); }
     public boolean isOrganisation() { return isLoggedIn() && "ORGANISATION".equals(user.getRole()); }

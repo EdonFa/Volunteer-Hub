@@ -6,6 +6,11 @@
                 template="/templates/MainTemplate.xhtml">
     <ui:define name="title">VolunteerHub - My profile</ui:define>
     <ui:define name="content">
+        <!-- only volunteers have a profile page -->
+        <f:metadata>
+            <f:viewAction action="#{loginBean.requireRole('VOLUNTEER')}"/>
+        </f:metadata>
+
         <h:form id="profileForm">
             <p:messages/>
             <div class="vh-profile">
@@ -26,18 +31,45 @@
                                      update="profileForm"/>
                 </div>
 
-                <div class="vh-card">
-                    <div class="vh-section-label">Saved events</div>
-                    <div></div>
+                <!-- right column: two separate cards, saved events first -->
+                <div class="vh-column">
+                    <div class="vh-card">
+                        <div class="vh-section-label">Saved events</div>
+                        <ui:repeat value="#{volunteerBean.savedEvents}" var="e">
+                            <div class="vh-card vh-event">
+                                <div>
+                                    <div class="vh-event-title">#{e.title}</div>
+                                    <div class="vh-meta">
+                                        #{e.category.title}<h:outputText value=" | "/>#{e.location.city}<h:outputText value=" | "/>
+                                        <h:outputText value="#{e.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                                        <h:outputText value=" - "/>
+                                        <h:outputText value="#{e.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                                    </div>
+                                </div>
+                                <div class="vh-event-actions">
+                                    <h:link outcome="Event" value="View" styleClass="vh-btn">
+                                        <f:param name="id" value="#{e.eventId}"/>
+                                    </h:link>
+                                    <p:commandButton value="Remove" action="#{volunteerBean.removeSaved(e)}"
+                                                     update="profileForm" styleClass="ui-button-outlined"/>
+                                </div>
+                            </div>
+                        </ui:repeat>
+                        <h:panelGroup rendered="#{empty volunteerBean.savedEvents}">
+                            <div class="vh-meta">No saved events yet. Use the star on the home page.</div>
+                        </h:panelGroup>
+                    </div>
+
                     <div class="vh-card">
                         <div class="vh-section-label">Recommended for you</div>
                         <ui:repeat value="#{volunteerBean.recommendations}" var="r">
                             <div class="vh-card vh-event">
                                 <div>
                                     <div class="vh-event-title">#{r.title}</div>
-                                    <div class="vh-meta">#{r.category.title} | #{r.location.city} |
+                                    <div class="vh-meta">
+                                        #{r.category.title}<h:outputText value=" | "/>#{r.location.city}<h:outputText value=" | "/>
                                         <h:outputText value="#{r.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
-                                        -
+                                        <h:outputText value=" - "/>
                                         <h:outputText value="#{r.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
                                     </div>
                                 </div>
@@ -49,31 +81,13 @@
                             </div>
                         </ui:repeat>
                         <h:panelGroup rendered="#{empty volunteerBean.recommendations}">
-                            <div class="vh-meta">No recommendations yet. Set your preferences to get some.</div>
+                            <div class="vh-meta">
+                                #{volunteerBean.hasPreferences()
+                                    ? 'No new event matches your preferences right now.'
+                                    : 'No recommendations yet. Set your preferences to get some.'}
+                            </div>
                         </h:panelGroup>
                     </div>
-                    <ui:repeat value="#{volunteerBean.savedEvents}" var="e">
-                        <div class="vh-card vh-event">
-                            <div>
-                                <div class="vh-event-title">#{e.title}</div>
-                                <div class="vh-meta">#{e.category.title} | #{e.location.city} |
-                                    <h:outputText value="#{e.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
-                                    -
-                                    <h:outputText value="#{e.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
-                                </div>
-                            </div>
-                            <div class="vh-event-actions">
-                                <h:link outcome="Event" value="View" styleClass="vh-btn">
-                                    <f:param name="id" value="#{e.eventId}"/>
-                                </h:link>
-                                <p:commandButton value="Remove" action="#{volunteerBean.removeSaved(e)}"
-                                                 update="profileForm" styleClass="ui-button-outlined"/>
-                            </div>
-                        </div>
-                    </ui:repeat>
-                    <h:panelGroup rendered="#{empty volunteerBean.savedEvents}">
-                        <div class="vh-meta">No saved events yet. Use the star on the home page.</div>
-                    </h:panelGroup>
                 </div>
             </div>
         </h:form>

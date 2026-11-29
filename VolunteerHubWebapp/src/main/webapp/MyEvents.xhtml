@@ -6,6 +6,11 @@
                 template="/templates/MainTemplate.xhtml">
     <ui:define name="title">VolunteerHub - My events</ui:define>
     <ui:define name="content">
+        <!-- only organisations have events to manage -->
+        <f:metadata>
+            <f:viewAction action="#{loginBean.requireRole('ORGANISATION')}"/>
+        </f:metadata>
+
         <h:form id="myEventsForm">
             <div class="vh-card">
                 <div class="vh-section-label">My events</div>

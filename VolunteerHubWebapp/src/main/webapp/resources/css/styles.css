@@ -72,3 +72,44 @@ body .ui-datatable .ui-button .ui-button-text { padding: 0 !important; line-heig
 
 .vh-status-ACTIVE    { background: #DDF1E4; color: #1E6B3A; }
 .vh-status-SUSPENDED { background: #F8DCDC; color: #8A1F1F; }
+/* header: "Hello, ..." on the same line as the buttons */
+.vh-header-buttons { align-items: center; }
+
+/* links styled as buttons (Apply, Cancel...) should never be underlined */
+a.ui-button, a.vh-btn { text-decoration: none !important; }
+
+/* Save + Cancel next to each other, same height */
+.vh-actions { display: flex; gap: 8px; align-items: stretch; }
+.vh-actions .vh-btn { display: inline-flex; align-items: center; }
+
+/* profile: right column holds two cards stacked */
+.vh-column { display: flex; flex-direction: column; }
+
+/* admin tabs look like our other cards */
+.ui-tabs { background: #FAF8F4; border: 1px solid #D9D4C7; border-radius: 8px; overflow: hidden; }
+.ui-tabs .ui-tabs-nav, .ui-tabs .ui-tabs-nav li.ui-tabs-header,
+.ui-tabs .ui-tabs-panels { background: #FAF8F4 !important; }
+.ui-tabs-top > .ui-tabs-nav li.ui-tabs-header.ui-state-active { border-color: #1F6B75 !important; }
+
+/* the PrimeFaces theme is blue by default, switch its accents to our teal */
+.ui-radiobutton .ui-radiobutton-box.ui-state-active,
+.ui-chkbox .ui-chkbox-box.ui-state-active { border-color: #1F6B75 !important; background: #1F6B75 !important; }
+.ui-selectcheckboxmenu-token { background: #DCE8EC !important; color: #1F6B75 !important; }
+.ui-inputfield.ui-state-hover, .ui-inputfield.ui-state-focus,
+.ui-inputfield:focus { border-color: #1F6B75 !important; }
+.ui-inputfield.ui-state-focus, .ui-inputfield:focus { box-shadow: 0 0 0 .2rem #C5DDE1 !important; }
+
+/* home page intro above the filters */
+.vh-intro h1 { color: #1F6B75; font-size: 1.6rem; margin: 0 0 6px; }
+.vh-intro p { color: #6B6B6B; margin: 0 0 18px; }
+
+/* save / edit buttons under the apply button on the event page */
+.vh-event-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: stretch; }
+.vh-event-buttons .vh-btn { display: inline-flex; align-items: center; }
+.vh-event-buttons .ui-messages { width: 100%; }
+
+/* p:linkButton puts the link inside a span, so the underline has to be removed on the inner link */
+.ui-linkbutton a { text-decoration: none !important; color: inherit !important; }
+
+/* small text links (Sign up / Log in) in our teal instead of the default blue */
+.vh-meta a { color: #1F6B75; font-weight: 600; }

@@ -6,21 +6,26 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 // demo data loaded at startup and with /service/reset
-// fixed ids so the postman requests always work, dates are relative to today
-// password is "password" for everyone
+// real Swiss festivals with their real volunteer pages, so the links in the demo actually work
+// the contact people and their emails are made up, password is "password" for everyone
+// fixed ids so the postman requests always work
 final class DemoData {
 
     static final UUID ADMIN = id("a0001");
-    static final UUID JAZZ_ASSOCIATION = id("b0001");
-    static final UUID DANCE_COLLECTIVE = id("b0002");
-    static final UUID CINE_CLUB = id("b0003");
+    static final UUID URBAINES = id("b0001");
+    static final UUID ANTIGEL = id("b0002");
+    static final UUID PRIX_DE_LAUSANNE = id("b0003");
+    static final UUID BLACK_MOVIE = id("b0004");
+    static final UUID CULLY_JAZZ = id("b0005");
+    static final UUID IMAGES_VEVEY = id("b0006");
     static final UUID LEA = id("c0001");
     static final UUID TOM = id("c0002");
-    static final UUID JAZZ_NIGHT = id("e0001");
-    static final UUID URBAN_DANCE = id("e0002");
-    static final UUID SHORT_FILMS = id("e0003");
-    static final UUID STREET_THEATRE = id("e0004");
-    static final UUID PHOTO_EXHIBITION = id("e0005");
+    static final UUID URBAINES_2026 = id("e0001");
+    static final UUID ANTIGEL_2027 = id("e0002");
+    static final UUID PRIX_2027 = id("e0003");
+    static final UUID BLACK_MOVIE_2027 = id("e0004");
+    static final UUID IMAGES_2026 = id("e0005");
+    static final UUID CULLY_JAZZ_2027 = id("e0006");
 
     private static final String PASSWORD = "password";
 
@@ -39,50 +44,80 @@ final class DemoData {
 
         state.addAdministrator(new Administrator(ADMIN, "Alex", "Moderator", "admin@volunteerhub.ch", "admin", PASSWORD));
 
-        state.addOrganisation(new Organisation(JAZZ_ASSOCIATION, "Marie", "Dupont", "marie@jazz-lausanne.ch",
-                "marie", PASSWORD, "Lausanne Jazz Association", "+41 21 555 01 01", "https://jazz-lausanne.example.ch"));
-        state.addOrganisation(new Organisation(DANCE_COLLECTIVE, "Karim", "Haddad", "karim@danse-geneve.ch",
-                "karim", PASSWORD, "Collectif Danse Genève", null, "https://danse-geneve.example.ch"));
-        state.addOrganisation(new Organisation(CINE_CLUB, "Sophie", "Rochat", "sophie@cine-riviera.ch",
-                "sophie", PASSWORD, "Ciné-Club Riviera", "+41 21 555 03 03", "https://cine-riviera.example.ch"));
+        state.addOrganisation(new Organisation(URBAINES, "Marie", "Dupont", "marie.dupont@example.ch",
+                "marie", PASSWORD, "Les Urbaines", null, "https://2026.urbaines.ch"));
+        state.addOrganisation(new Organisation(ANTIGEL, "Karim", "Haddad", "karim.haddad@example.ch",
+                "karim", PASSWORD, "Festival Antigel", null, "https://antigel.ch"));
+        state.addOrganisation(new Organisation(PRIX_DE_LAUSANNE, "Sophie", "Rochat", "sophie.rochat@example.ch",
+                "sophie", PASSWORD, "Prix de Lausanne", null, "https://www.prixdelausanne.org"));
+        state.addOrganisation(new Organisation(BLACK_MOVIE, "Julie", "Favre", "julie.favre@example.ch",
+                "julie", PASSWORD, "Black Movie", null, "https://blackmovie.ch"));
+        state.addOrganisation(new Organisation(CULLY_JAZZ, "Nicolas", "Berset", "nicolas.berset@example.ch",
+                "nicolas", PASSWORD, "Cully Jazz Festival", null, "https://cullyjazz.ch"));
+        state.addOrganisation(new Organisation(IMAGES_VEVEY, "Anna", "Keller", "anna.keller@example.ch",
+                "anna", PASSWORD, "Festival Images Vevey", null, "https://www.images.ch"));
 
-        state.importEvent(event(JAZZ_NIGHT, JAZZ_ASSOCIATION, "Jazz Night at the Lake",
-                "Welcome the public, sell drinks and help backstage during three evenings of jazz.",
-                new Address("Quai d'Ouchy 1", "1006", "Lausanne"), today.plusDays(5), today.plusDays(7),
-                music, 12, "https://jazz-lausanne.example.ch/volunteers"), EventStatus.PUBLISHED);
+        // happens in a few days, so the weather forecast shows up on its page
+        state.importEvent(event(URBAINES_2026, URBAINES, "Les Urbaines 2026",
+                "30th edition of the Lausanne festival of emerging performing arts. "
+                        + "Help welcome the audience and run the venues during the festival weekend.",
+                new Address("Rue de Genève 57", "1004", "Lausanne"),
+                LocalDate.of(2026, 12, 4), LocalDate.of(2026, 12, 6),
+                theatre, 40, "https://2026.urbaines.ch"), EventStatus.PUBLISHED);
 
-        state.importEvent(event(URBAN_DANCE, DANCE_COLLECTIVE, "Urban Dance Festival",
-                "Guide the audience, set up the stages and welcome the dancers.",
-                new Address("Plaine de Plainpalais", "1205", "Genève"), today.plusDays(10), today.plusDays(12),
-                dance, 8, "https://danse-geneve.example.ch/join"), EventStatus.PUBLISHED);
+        state.importEvent(event(ANTIGEL_2027, ANTIGEL, "Festival Antigel 2027",
+                "Music, dance and clubbing across the Geneva region. "
+                        + "Missions at the bar, the ticket office, setup and welcoming the public.",
+                new Address("Route du Bois-des-Frères 51A", "1219", "Vernier"),
+                LocalDate.of(2027, 1, 28), LocalDate.of(2027, 2, 21),
+                music, 80, "https://antigel.ch/benevoles/"), EventStatus.PUBLISHED);
 
-        state.importEvent(event(SHORT_FILMS, CINE_CLUB, "Short Film Night",
-                "Ticketing, projection room support and Q&A with the directors.",
-                new Address("Rue du Simplon 2", "1800", "Vevey"), today.plusDays(20), today.plusDays(21),
-                cinema, 6, "https://cine-riviera.example.ch/benevoles"), EventStatus.PENDING);
+        // waiting for the admin, good for the demo of accept / refuse
+        state.importEvent(event(PRIX_2027, PRIX_DE_LAUSANNE, "Prix de Lausanne 2027",
+                "International ballet competition for young dancers at Beaulieu. "
+                        + "Volunteers help with access control and drive the guests.",
+                new Address("Avenue des Bergières 10", "1004", "Lausanne"),
+                LocalDate.of(2027, 1, 31), LocalDate.of(2027, 2, 7),
+                dance, 30, "https://www.prixdelausanne.org/job-offers/"), EventStatus.PENDING);
 
-        state.importEvent(event(STREET_THEATRE, JAZZ_ASSOCIATION, "Street Theatre Weekend",
-                "Help the companies set up their open-air stages in the old town.",
-                new Address("Place de la Palud", "1003", "Lausanne"), today.plusDays(30), today.plusDays(31),
-                theatre, 10, "https://jazz-lausanne.example.ch/theatre"), EventStatus.CLOSED);
+        // the organisation already has enough volunteers
+        state.importEvent(event(BLACK_MOVIE_2027, BLACK_MOVIE, "Black Movie 2027",
+                "International independent film festival in Geneva. "
+                        + "Volunteers work on logistics, the bars and welcoming the audience.",
+                new Address("Rue du Général-Dufour 16", "1204", "Genève"),
+                LocalDate.of(2027, 1, 22), LocalDate.of(2027, 1, 31),
+                cinema, 100, "https://blackmovie.ch/interedition/fr/le_festival/participer.php"), EventStatus.CLOSED);
 
-        state.importEvent(event(PHOTO_EXHIBITION, CINE_CLUB, "Photography Exhibition Opening",
-                "Welcome visitors during the opening of the exhibition.",
-                new Address("Avenue de la Gare 10", "1800", "Vevey"), today.minusDays(10), today.minusDays(8),
-                visualArts, 4, "https://cine-riviera.example.ch/expo"), EventStatus.PUBLISHED); // in the past so it becomes EXPIRED
+        // already over, so it becomes EXPIRED
+        state.importEvent(event(IMAGES_2026, IMAGES_VEVEY, "Biennale Images Vevey 2026",
+                "10th edition of the photography biennale, with images all over the streets of Vevey. "
+                        + "Help welcome visitors and guide them between the exhibitions.",
+                new Address("Chemin du Verger 10", "1800", "Vevey"),
+                LocalDate.of(2026, 9, 5), LocalDate.of(2026, 9, 27),
+                visualArts, 50, "https://www.images.ch/en/"), EventStatus.PUBLISHED);
 
+        // their volunteer registrations are already closed on the real website
+        state.importEvent(event(CULLY_JAZZ_2027, CULLY_JAZZ, "Cully Jazz Festival 2027",
+                "44th edition of the jazz festival in the Lavaux village of Cully. "
+                        + "Join the 700 volunteers: bars, kitchens, stages, ticketing and more.",
+                new Address("Place de l'Hôtel-de-Ville 2", "1096", "Cully"),
+                LocalDate.of(2027, 4, 2), LocalDate.of(2027, 4, 10),
+                music, 700, "https://cullyjazz.ch/fr/benevoles"), EventStatus.CLOSED);
+
+        // Léa likes music and theatre, she already saved Les Urbaines
+        // so Antigel is recommended to her
         var lea = new Volunteer(LEA, "Léa", "Martin", "lea.martin@mail.ch", "lea", PASSWORD,
                 new Address("Avenue de Cour 10", "1007", "Lausanne"));
-        lea.setPreferredLocation("Lausanne");
         lea.addPreferredCategory(music);
         lea.addPreferredCategory(theatre);
-        lea.setAvailability(today, today.plusDays(40));
+        lea.setAvailability(today, today.plusDays(180));
         state.addVolunteer(lea);
-        state.saveEvent(LEA, JAZZ_NIGHT);
+        state.saveEvent(LEA, URBAINES_2026);
 
+        // Tom likes dance in Lausanne: nothing for him until the admin accepts the Prix de Lausanne
         var tom = new Volunteer(TOM, "Tom", "Keller", "tom.keller@mail.ch", "tom", PASSWORD,
                 new Address("Rue de Carouge 25", "1205", "Genève"));
-        tom.setPreferredLocation("Genève");
+        tom.setPreferredLocation("Lausanne");
         tom.addPreferredCategory(dance);
         state.addVolunteer(tom);
     }

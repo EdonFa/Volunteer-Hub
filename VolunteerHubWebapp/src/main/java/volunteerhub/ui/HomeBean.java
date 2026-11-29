@@ -1,6 +1,8 @@
 package volunteerhub.ui;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -63,10 +65,16 @@ public class HomeBean implements Serializable {
 
     public void toggleSave(Event e) {
         UUID me = loginBean.getUser().getId();
-        if (isSaved(e)) {
-            service.removeSavedEvent(me, e.getEventId());
-        } else {
-            service.saveEvent(me, e.getEventId());
+        try {
+            if (isSaved(e)) {
+                service.removeSavedEvent(me, e.getEventId());
+            } else {
+                service.saveEvent(me, e.getEventId());
+            }
+        } catch (Exception ex) {
+            // e.g. the event was closed in the meantime
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, "Could not save the event", ex.getMessage()));
         }
         loadSavedIds();
     }

@@ -13,6 +13,25 @@
         <url-pattern>*.xhtml</url-pattern>
     </servlet-mapping>
 
+    <!-- session id only in a cookie, so no ";jsessionid=..." shows up in the address bar -->
+    <session-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
+    <!-- show our own page instead of the server error -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/Error.xhtml</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/Error.xhtml</location>
+    </error-page>
+    <error-page>
+        <exception-type>jakarta.faces.application.ViewExpiredException</exception-type>
+        <location>/Error.xhtml</location>
+    </error-page>
+
     <welcome-file-list>
         <welcome-file>Home.xhtml</welcome-file>
     </welcome-file-list>

@@ -102,6 +102,12 @@ public class VolunteerBean implements Serializable {
                 : List.of();
     }
 
+    // used to pick the right message when there is no recommendation
+    public boolean hasPreferences() {
+        return !selectedCategories.isEmpty()
+                || (preferredLocation != null && !preferredLocation.isBlank());
+    }
+
     public List<String> getSelectedCategories() { return selectedCategories; }
     public void setSelectedCategories(List<String> v) { selectedCategories = v; }
     public String getPreferredLocation() { return preferredLocation; }

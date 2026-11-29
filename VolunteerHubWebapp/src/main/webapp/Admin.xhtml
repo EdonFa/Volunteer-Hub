@@ -6,6 +6,11 @@
                 template="/templates/MainTemplate.xhtml">
     <ui:define name="title">VolunteerHub - Administration</ui:define>
     <ui:define name="content">
+        <!-- runs before the page is shown, redirects if not admin -->
+        <f:metadata>
+            <f:viewAction action="#{loginBean.requireRole('ADMINISTRATOR')}"/>
+        </f:metadata>
+
         <h:form id="adminForm">
             <p:messages/>
             <p:tabView>

@@ -6,7 +6,12 @@
                 template="/templates/MainTemplate.xhtml">
     <ui:define name="title">VolunteerHub - Home</ui:define>
     <ui:define name="content">
+        <div class="vh-intro">
+            <h1>Volunteer at Swiss cultural events</h1>
+            <p>Festivals, concerts, dance and cinema looking for volunteers. Find one that suits you and apply on the organiser's website.</p>
+        </div>
         <h:form id="homeForm">
+            <p:messages/>
             <div class="vh-card vh-filters">
                 <p:selectOneMenu value="#{homeBean.category}">
                     <f:selectItem itemLabel="All categories" itemValue=""/>
@@ -28,7 +33,7 @@
                                rendered="#{homeBean.isRecommended(e)}"/>
                         <div class="vh-meta">
                             <p:tag value="#{e.category.title}" styleClass="vh-tag"/>
-                            #{e.location.city} |
+                            #{e.location.city}<h:outputText value=" | "/>
                             <h:outputText value="#{e.startDate}">
                                 <f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/>
                             </h:outputText>

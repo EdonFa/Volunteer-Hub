@@ -1,0 +1,13 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/templates/MainTemplate.xhtml">
+    <ui:define name="title">VolunteerHub - Error</ui:define>
+    <ui:define name="content">
+        <div class="vh-card">
+            <div class="vh-section-label">Something went wrong</div>
+            <p>This page does not exist, or your session has expired.</p>
+            <h:link outcome="Home" value="Back to events" styleClass="vh-btn"/>
+        </div>
+    </ui:define>
+</ui:composition>

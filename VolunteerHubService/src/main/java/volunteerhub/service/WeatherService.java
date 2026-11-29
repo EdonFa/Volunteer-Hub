@@ -14,6 +14,7 @@ import volunteerhub.domain.WeatherReport;
 
 import java.io.StringReader;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
@@ -43,7 +44,10 @@ public class WeatherService {
             return report;
         }
         if (first.isAfter(last)) {
-            report.setMessage("The forecast will be available from " + event.getStartDate().minusDays(FORECAST_DAYS - 1)
+            // same date format as the webapp (dd.MM.yyyy) instead of the ISO one
+            String from = event.getStartDate().minusDays(FORECAST_DAYS - 1)
+                    .format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+            report.setMessage("The forecast will be available from " + from
                     + " (Open-Meteo forecasts " + FORECAST_DAYS + " days ahead).");
             return report;
         }

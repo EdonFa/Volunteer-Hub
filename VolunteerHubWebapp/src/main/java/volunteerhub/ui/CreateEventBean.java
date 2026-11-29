@@ -66,9 +66,16 @@ public class CreateEventBean implements Serializable {
                 .findFirst().orElse(null);
     }
 
-    public void load() {
-        if (!isEditing()) return;
+    public String load() {
+        if (!loginBean.isOrganisation()) {
+            return "Login?faces-redirect=true";   // only organisations can post events
+        }
+        if (!isEditing()) return null;
         Event e = service.getEvent(UUID.fromString(id));
+        // an organisation can only edit its own events
+        if (!e.getOrganisationId().equals(loginBean.getUser().getId())) {
+            return "MyEvents?faces-redirect=true";
+        }
         title = e.getTitle();
         description = e.getDescription();
         categoryTitle = e.getCategory() != null ? e.getCategory().getTitle() : null;
@@ -81,6 +88,7 @@ public class CreateEventBean implements Serializable {
         endDate = e.getEndDate();
         volunteersNeeded = e.getVolunteersNeeded();
         recruitmentLink = e.getRecruitmentLink();
+        return null;
     }
     public List<String> completeAddress(String query) {
         List<String> result = new ArrayList<>();
@@ -134,5 +142,7 @@ public class CreateEventBean implements Serializable {
     public void setVolunteersNeeded(Integer v) { volunteersNeeded = v; }
     public String getId() { return id; }
     public void setId(String v) { id = v; }
+    // the date pickers start from today, an event in the past makes no sense
+    public LocalDate getToday() { return LocalDate.now(); }
     public boolean isEditing() { return id != null && !id.isBlank(); }
 }

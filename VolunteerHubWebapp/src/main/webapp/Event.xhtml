@@ -11,7 +11,9 @@
             <f:viewAction action="#{eventBean.load}"/>
         </f:metadata>
 
-        <h:link outcome="Home" value="Back to events" styleClass="vh-btn vh-btn-outline"/>
+        <!-- goes back to where you came from (admin, my events...), home if you opened the link directly -->
+        <h:link outcome="Home" value="Back" styleClass="vh-btn vh-btn-outline"
+                onclick="if (history.length > 1) { history.back(); return false; }"/>
 
         <div class="vh-event-page">
             <div class="vh-card">
@@ -27,14 +29,36 @@
                 <div class="vh-section-label">Dates</div>
                 <div>
                     <h:outputText value="#{eventBean.event.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
-                    -
+                    <h:outputText value=" - "/>
                     <h:outputText value="#{eventBean.event.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
                 </div>
                 <div class="vh-section-label">Volunteers needed</div>
                 <div>#{eventBean.event.volunteersNeeded}</div>
-                <br/>
+                <div class="vh-section-label">Status</div>
+                <span class="vh-status vh-status-#{eventBean.event.status}">#{eventBean.event.status}</span>
+                <br/><br/>
+                <!-- only open events can be applied to -->
                 <p:linkButton value="Apply on organiser's website"
-                              href="#{eventBean.event.recruitmentLink}" target="_blank"/>
+                              href="#{eventBean.event.recruitmentLink}" target="_blank"
+                              rendered="#{eventBean.event.status == 'PUBLISHED'}"/>
+                <h:panelGroup rendered="#{eventBean.event.status != 'PUBLISHED'}" styleClass="vh-meta">
+                    This event is not open for applications.
+                </h:panelGroup>
+
+                <h:form id="eventForm" styleClass="vh-event-buttons">
+                    <p:messages/>
+                    <!-- volunteers can save an open event, or remove it if already saved -->
+                    <p:commandButton value="#{eventBean.saved ? 'Saved' : 'Save event'}"
+                                     icon="#{eventBean.saved ? 'pi pi-star-fill' : 'pi pi-star'}"
+                                     action="#{eventBean.toggleSave}" update="eventForm"
+                                     styleClass="ui-button-outlined"
+                                     rendered="#{loginBean.volunteer and (eventBean.saved or eventBean.event.status == 'PUBLISHED')}"/>
+                    <!-- the organisation that posted the event can edit it from here -->
+                    <h:link outcome="CreateEvent" value="Edit" styleClass="vh-btn vh-btn-outline"
+                            rendered="#{eventBean.mine}">
+                        <f:param name="id" value="#{eventBean.event.eventId}"/>
+                    </h:link>
+                </h:form>
             </div>
         </div>
 

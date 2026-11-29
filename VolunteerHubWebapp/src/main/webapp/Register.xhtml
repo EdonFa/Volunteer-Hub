@@ -6,6 +6,9 @@
                 template="/templates/MainTemplate.xhtml">
     <ui:define name="title">VolunteerHub - Sign up</ui:define>
     <ui:define name="content">
+        <f:metadata>
+            <f:viewAction action="#{loginBean.redirectIfLoggedIn}"/>
+        </f:metadata>
         <h:form id="registerForm">
             <div class="vh-card">
                 <div class="vh-section-label">Choose account type</div>
@@ -50,6 +53,7 @@
                 <p:commandButton value="Create account" action="#{registerBean.register}"
                                  update="registerForm"/>
                 <div class="vh-meta">* required fields</div>
+                <div class="vh-meta"><h:outputText value="Already have an account? "/><h:link outcome="Login" value="Log in"/></div>
             </div>
         </h:form>
     </ui:define>

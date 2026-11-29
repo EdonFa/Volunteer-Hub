@@ -1,10 +1,14 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="primefaces"
                 template="/templates/MainTemplate.xhtml">
     <ui:define name="title">VolunteerHub - Log in</ui:define>
     <ui:define name="content">
+        <f:metadata>
+            <f:viewAction action="#{loginBean.redirectIfLoggedIn}"/>
+        </f:metadata>
         <h:form id="loginForm">
             <div class="vh-card vh-form">
                 <div class="vh-section-label">Log in</div>
@@ -14,6 +18,7 @@
                 <p:outputLabel for="password" value="Password"/>
                 <p:password id="password" value="#{loginBean.password}" required="true"/>
                 <p:commandButton value="Log in" action="#{loginBean.login}" update="loginForm"/>
+                <div class="vh-meta"><h:outputText value="No account yet? "/><h:link outcome="Register" value="Sign up"/></div>
             </div>
         </h:form>
     </ui:define>
