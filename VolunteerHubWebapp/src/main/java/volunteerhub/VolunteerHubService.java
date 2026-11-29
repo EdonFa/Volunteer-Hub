@@ -24,6 +24,7 @@ public class VolunteerHubService {
     private WebTarget organisationTarget;
     private WebTarget serviceTarget;
     private WebTarget volunteerTarget;
+    private WebTarget addressTarget;
 
     @PostConstruct
     public void init() {
@@ -34,6 +35,7 @@ public class VolunteerHubService {
         organisationTarget = client.target(BASE_URL).path("organisations");
         serviceTarget = client.target(BASE_URL).path("service");
         volunteerTarget = client.target(BASE_URL).path("volunteers");
+        addressTarget = client.target(BASE_URL).path("addresses");
     }
 
     public List<Administrator> getAllAdministrators() {
@@ -201,6 +203,11 @@ public class VolunteerHubService {
     public void removeUser(UUID adminId, UUID userId) {
         check(administratorTarget.path(adminId.toString()).path("users").path(userId.toString())
                 .request(MediaType.APPLICATION_JSON).delete());
+    }
+    public List<Address> searchAddresses(String query) {
+        return addressTarget.queryParam("query", query)
+                .request(MediaType.APPLICATION_JSON)
+                .get(new GenericType<List<Address>>() {});
     }
 
     }

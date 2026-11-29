@@ -13,6 +13,8 @@ import volunteerhub.domain.Event;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
 
 @Named
 @ViewScoped
@@ -79,6 +81,35 @@ public class CreateEventBean implements Serializable {
         endDate = e.getEndDate();
         volunteersNeeded = e.getVolunteersNeeded();
         recruitmentLink = e.getRecruitmentLink();
+    }
+    public List<String> completeAddress(String query) {
+        List<String> result = new ArrayList<>();
+        try {
+            for (Address a : service.searchAddresses(query)) {
+                result.add(a.getStreet() + ", " + a.getPostalCode() + " " + a.getCity());
+            }
+        } catch (Exception e) {
+        }
+        return result;
+    }
+
+    public String getFullAddress() {
+        if (street == null) return null;
+        return street + ", " + postalCode + " " + city;
+    }
+    public void setFullAddress(String v) {
+        street = null;
+        postalCode = null;
+        city = null;
+        if (v == null || v.isBlank()) return;
+        int comma = v.lastIndexOf(", ");
+        if (comma < 0) return;
+        String place = v.substring(comma + 2);   // "1003 Lausanne"
+        int space = place.indexOf(' ');
+        if (space < 0) return;
+        street = v.substring(0, comma);
+        postalCode = place.substring(0, space);
+        city = place.substring(space + 1);
     }
 
     public String getTitle() { return title; }

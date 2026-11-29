@@ -30,12 +30,11 @@
                         <p:inputTextarea id="desc" value="#{createEventBean.description}"
                                          rows="4" required="true"/>
 
-                        <p:outputLabel for="street" value="Street"/>
-                        <p:inputText id="street" value="#{createEventBean.street}" required="true"/>
-                        <p:outputLabel for="zip" value="Postal code"/>
-                        <p:inputText id="zip" value="#{createEventBean.postalCode}" required="true"/>
-                        <p:outputLabel for="city" value="City"/>
-                        <p:inputText id="city" value="#{createEventBean.city}" required="true"/>
+                        <p:outputLabel for="address" value="Address"/>
+                        <p:autoComplete id="address" value="#{createEventBean.fullAddress}"
+                                        completeMethod="#{createEventBean.completeAddress}"
+                                        forceSelection="true" minQueryLength="3" queryDelay="400"
+                                        required="true" placeholder="Street and number, city"/>
 
                         <p:outputLabel for="start" value="Start date"/>
                         <p:datePicker id="start" value="#{createEventBean.startDate}"

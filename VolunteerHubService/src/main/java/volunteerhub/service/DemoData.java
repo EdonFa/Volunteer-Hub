@@ -53,7 +53,7 @@ final class DemoData {
 
         state.importEvent(event(URBAN_DANCE, DANCE_COLLECTIVE, "Urban Dance Festival",
                 "Guide the audience, set up the stages and welcome the dancers.",
-                new Address("Plaine de Plainpalais", "1205", "Geneva"), today.plusDays(10), today.plusDays(12),
+                new Address("Plaine de Plainpalais", "1205", "Genève"), today.plusDays(10), today.plusDays(12),
                 dance, 8, "https://danse-geneve.example.ch/join"), EventStatus.PUBLISHED);
 
         state.importEvent(event(SHORT_FILMS, CINE_CLUB, "Short Film Night",
@@ -81,8 +81,8 @@ final class DemoData {
         state.saveEvent(LEA, JAZZ_NIGHT);
 
         var tom = new Volunteer(TOM, "Tom", "Keller", "tom.keller@mail.ch", "tom", PASSWORD,
-                new Address("Rue de Carouge 25", "1205", "Geneva"));
-        tom.setPreferredLocation("Geneva");
+                new Address("Rue de Carouge 25", "1205", "Genève"));
+        tom.setPreferredLocation("Genève");
         tom.addPreferredCategory(dance);
         state.addVolunteer(tom);
     }
