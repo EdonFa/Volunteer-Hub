@@ -52,8 +52,9 @@ body { margin: 0; background: #F1EEE6; color: #2B2B2B;
 .vh-form-grid .ui-selectonemenu, .vh-form-grid .ui-datepicker,
 .vh-form-grid .ui-inputnumber, .vh-form-grid .ui-inputtextarea { width: 100%; }
 
-.ui-datatable .vh-btn, .ui-datatable .ui-button { padding: 4px 10px; font-size: 0.85rem; margin-right: 4px; }
-.ui-datatable .ui-button .ui-button-text { padding: 0; }
+.ui-datatable .vh-btn, .ui-datatable .ui-button { padding: 4px 10px !important; font-size: 0.85rem !important;
+    line-height: 1.2 !important; margin-right: 4px; vertical-align: middle; }
+body .ui-datatable .ui-button .ui-button-text { padding: 0 !important; line-height: 1.2 !important; }
 
 .vh-profile { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; align-items: start; }
 .vh-profile .vh-card .vh-card { background: #fff; }

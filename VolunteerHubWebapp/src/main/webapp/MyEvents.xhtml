@@ -17,15 +17,15 @@
                     <p:column headerText="Category">
                         <p:tag value="#{e.category.title}" styleClass="vh-tag"/>
                     </p:column>
-                    <p:column headerText="Dates" style="white-space:nowrap">
+                    <p:column headerText="Dates" style="width:200px; white-space:nowrap">
                         <h:outputText value="#{e.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
-                        -
+                        <h:outputText value=" - "/>
                         <h:outputText value="#{e.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
                     </p:column>
                     <p:column headerText="Status">
                         <span class="vh-status vh-status-#{e.status}">#{e.status}</span>
                     </p:column>
-                    <p:column headerText="" style="width:320px; white-space:nowrap">
+                    <p:column headerText="" style="width:260px; white-space:nowrap">
                         <h:link outcome="Event" value="View" styleClass="vh-btn">
                             <f:param name="id" value="#{e.eventId}"/>
                         </h:link>
