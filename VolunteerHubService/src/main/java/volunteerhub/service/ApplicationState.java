@@ -206,6 +206,9 @@ public class ApplicationState {
         var city = volunteer.getPreferredLocation();
         var from = volunteer.getAvailableFrom();
         var to = volunteer.getAvailableTo();
+        if (preferred.isEmpty() && isBlank(city)) {
+            return List.of();   // no preferences yet -> nothing to recommend
+        }
         return publishedEvents()
                 .filter(e -> preferred.isEmpty() || preferred.contains(e.getCategory()))
                 .filter(e -> isBlank(city) || cityOf(e).equalsIgnoreCase(city.trim()))
