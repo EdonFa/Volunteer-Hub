@@ -24,12 +24,14 @@ public class HomeBean implements Serializable {
     private List<Event> events;
     private String category;
     private String city;
+    private List<String> allCities = new ArrayList<>();
     private Set<UUID> savedIds = new HashSet<>();
     private Set<UUID> recommendedIds = new HashSet<>();
 
 
     @PostConstruct
     public void init() {
+        loadCities();
         loadRecommendedIds();
         search();
         loadSavedIds();
@@ -82,6 +84,24 @@ public class HomeBean implements Serializable {
         return recommendedIds.contains(e.getEventId());
     }
 
+    public void loadCities() {
+        Set<String> cities = new TreeSet<>();
+        for (Event e : service.getEvents("PUBLISHED", null, null)) {
+            cities.add(e.getLocation().getCity());
+        }
+        allCities = new ArrayList<>(cities);
+    }
+
+    // called by p:autoComplete
+    public List<String> completeCity(String query) {
+        List<String> result = new ArrayList<>();
+        for (String c : allCities) {
+            if (c.toLowerCase().startsWith(query.toLowerCase())) {
+                result.add(c);
+            }
+        }
+        return result;
+    }
     public List<Event> getEvents() { return events; }
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }

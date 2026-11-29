@@ -13,7 +13,8 @@
                     <f:selectItems value="#{appData.categories}" var="c"
                                    itemLabel="#{c.title}" itemValue="#{c.title}"/>
                 </p:selectOneMenu>
-                <p:inputText value="#{homeBean.city}" placeholder="City"/>
+                <p:autoComplete value="#{homeBean.city}" completeMethod="#{homeBean.completeCity}"
+                                forceSelection="true" dropdown="true" placeholder="City"/>
                 <p:commandButton value="Search" action="#{homeBean.search}" update="homeForm"/>
                 <p:commandButton value="Reset" action="#{homeBean.reset}" update="homeForm"
                                  styleClass="ui-button-outlined"/>
