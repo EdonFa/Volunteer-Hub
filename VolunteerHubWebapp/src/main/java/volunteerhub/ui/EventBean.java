@@ -10,6 +10,8 @@ import volunteerhub.domain.WeatherReport;
 
 import java.io.Serializable;
 import java.util.UUID;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 @Named
 @ViewScoped
@@ -33,6 +35,11 @@ public class EventBean implements Serializable {
         } catch (Exception e) {
             weather = null;   // weather down (502): page still works
         }
+    }
+
+    // change weather date format
+    public String formatDate(String isoDate) {
+        return LocalDate.parse(isoDate).format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
     }
 
     public String getId() { return id; }

@@ -17,7 +17,11 @@
                     <p:column headerText="Category">
                         <p:tag value="#{e.category.title}" styleClass="vh-tag"/>
                     </p:column>
-                    <p:column headerText="Dates" style="white-space:nowrap">#{e.startDate} - #{e.endDate}</p:column>
+                    <p:column headerText="Dates" style="white-space:nowrap">
+                        <h:outputText value="#{e.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                        -
+                        <h:outputText value="#{e.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                    </p:column>
                     <p:column headerText="Status">
                         <span class="vh-status vh-status-#{e.status}">#{e.status}</span>
                     </p:column>

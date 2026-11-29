@@ -35,7 +35,11 @@
                             <div class="vh-card vh-event">
                                 <div>
                                     <div class="vh-event-title">#{r.title}</div>
-                                    <div class="vh-meta">#{r.category.title} | #{r.location.city} | #{r.startDate} - #{r.endDate}</div>
+                                    <div class="vh-meta">#{r.category.title} | #{r.location.city} |
+                                        <h:outputText value="#{r.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                                        -
+                                        <h:outputText value="#{r.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                                    </div>
                                 </div>
                                 <div class="vh-event-actions">
                                     <h:link outcome="Event" value="View" styleClass="vh-btn">
@@ -52,7 +56,11 @@
                         <div class="vh-card vh-event">
                             <div>
                                 <div class="vh-event-title">#{e.title}</div>
-                                <div class="vh-meta">#{e.category.title} | #{e.location.city} | #{e.startDate} - #{e.endDate}</div>
+                                <div class="vh-meta">#{e.category.title} | #{e.location.city} |
+                                    <h:outputText value="#{e.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                                    -
+                                    <h:outputText value="#{e.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                                </div>
                             </div>
                             <div class="vh-event-actions">
                                 <h:link outcome="Event" value="View" styleClass="vh-btn">

@@ -25,7 +25,11 @@
                 <div class="vh-section-label">Location</div>
                 <div>#{eventBean.event.location.street}, #{eventBean.event.location.postalCode} #{eventBean.event.location.city}</div>
                 <div class="vh-section-label">Dates</div>
-                <div>#{eventBean.event.startDate} - #{eventBean.event.endDate}</div>
+                <div>
+                    <h:outputText value="#{eventBean.event.startDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                    -
+                    <h:outputText value="#{eventBean.event.endDate}"><f:convertDateTime type="localDate" pattern="dd.MM.yyyy"/></h:outputText>
+                </div>
                 <div class="vh-section-label">Volunteers needed</div>
                 <div>#{eventBean.event.volunteersNeeded}</div>
                 <br/>
@@ -38,7 +42,7 @@
             <div class="vh-section-label">Weather forecast</div>
             <h:panelGroup rendered="#{eventBean.weather != null and eventBean.weather.available}">
                 <p:dataTable value="#{eventBean.weather.days}" var="d" styleClass="vh-table">
-                    <p:column headerText="Date">#{d.date}</p:column>
+                    <p:column headerText="Date">#{eventBean.formatDate(d.date)}</p:column>
                     <p:column headerText="Sky">#{d.description}</p:column>
                     <p:column headerText="Min / Max">#{d.temperatureMin} / #{d.temperatureMax} °C</p:column>
                     <p:column headerText="Rain">#{d.precipitationProbability} %</p:column>
