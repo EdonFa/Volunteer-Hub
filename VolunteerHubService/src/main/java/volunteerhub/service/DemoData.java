@@ -36,11 +36,11 @@ final class DemoData {
         var today = LocalDate.now();
 
         // categories from the project description
-        var music = state.addCategory(new Category("Music", "Concerts, music festivals, and live performances."));
-        var dance = state.addCategory(new Category("Dance", "Dance shows, festivals, and workshops."));
-        var theatre = state.addCategory(new Category("Theatre", "Plays, street theatre, and stage productions."));
-        var cinema = state.addCategory(new Category("Cinema", "Film screenings, film festivals, and Q&A sessions."));
-        var visualArts = state.addCategory(new Category("Visual arts", "Exhibitions, museums, and art fairs."));
+        var music = state.ensureDemoCategory(new Category("Music", "Concerts, music festivals, and live performances."));
+        var dance = state.ensureDemoCategory(new Category("Dance", "Dance shows, festivals, and workshops."));
+        var theatre = state.ensureDemoCategory(new Category("Theatre", "Plays, street theatre, and stage productions."));
+        var cinema = state.ensureDemoCategory(new Category("Cinema", "Film screenings, film festivals, and Q&A sessions."));
+        var visualArts = state.ensureDemoCategory(new Category("Visual arts", "Exhibitions, museums, and art fairs."));
 
         state.addAdministrator(new Administrator(ADMIN, "Alex", "Moderator", "admin@volunteerhub.ch", "admin", PASSWORD));
 
@@ -104,6 +104,8 @@ final class DemoData {
                 LocalDate.of(2027, 4, 2), LocalDate.of(2027, 4, 10),
                 music, 700, "https://cullyjazz.ch/fr/benevoles"), EventStatus.CLOSED);
 
+        state.restoreEvents();
+
         // Léa likes music and theatre, she already saved Les Urbaines
         // so Antigel is recommended to her
         var lea = new Volunteer(LEA, "Léa", "Martin", "lea.martin@mail.ch", "lea", PASSWORD,
@@ -112,7 +114,9 @@ final class DemoData {
         lea.addPreferredCategory(theatre);
         lea.setAvailability(today, today.plusDays(180));
         state.addVolunteer(lea);
-        state.saveEvent(LEA, URBAINES_2026);
+        if (state.isPublished(URBAINES_2026)) {
+            state.saveEvent(LEA, URBAINES_2026);
+        }
 
         // Tom likes dance in Lausanne: nothing for him until the admin accepts the Prix de Lausanne
         var tom = new Volunteer(TOM, "Tom", "Keller", "tom.keller@mail.ch", "tom", PASSWORD,

@@ -1,6 +1,7 @@
 package volunteerhub.service;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.inject.Inject;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.ForbiddenException;
@@ -13,7 +14,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Stream;
 
-// all the data of the app, kept in memory in maps (database in phase 3)
+// Categories and events live in MySQL; accounts are still held in memory.
 // only one instance (@ApplicationScoped) shared by all resources with @Inject
 // the rules that need all the objects are here (unique username, category exists etc),
 // the rules on one object stay in the domain
@@ -28,7 +29,10 @@ public class ApplicationState {
     private Map<UUID, Event> events;
     private Map<String, UUID> usernames;          // username in lower case -> id
     private Map<String, UUID> organisationNames;  // same for organisation names
-    private Map<String, Category> categories;     // title in lower case -> category
+    @Inject
+    private CategoryRepository categories;
+    @Inject
+    private EventRepository eventRepository;
 
     @PostConstruct
     public synchronized void init() {
@@ -38,25 +42,29 @@ public class ApplicationState {
         events = new LinkedHashMap<>();
         usernames = new HashMap<>();
         organisationNames = new HashMap<>();
-        categories = new LinkedHashMap<>();
+        categories.ensureTable();
         DemoData.populate(this);
     }
 
     public synchronized List<Category> getCategories() {
-        return new ArrayList<>(categories.values());
+        return categories.findAll();
     }
 
     public synchronized Category addCategory(Category category) {
         if (category == null || isBlank(category.getTitle())) {
             throw new IllegalArgumentException("A category must have a title");
         }
-        var key = key(category.getTitle());
-        if (categories.containsKey(key)) {
+        if (categories.insert(category.getTitle().trim(), category.getDescription())) {
+            return new Category(category.getTitle().trim(), category.getDescription());
+        } else {
             throw conflict("The category '" + category.getTitle() + "' already exists");
         }
-        var clean = new Category(category.getTitle().trim(), category.getDescription());
-        categories.put(key, clean);
-        return clean;
+
+    }
+
+    Category ensureDemoCategory(Category category) {
+        categories.insert(category.getTitle(), category.getDescription());
+        return categories.find(category.getTitle());
     }
 
     // takes the category from our list so "music" and "Music " are the same, 400 if unknown
@@ -64,10 +72,10 @@ public class ApplicationState {
         if (category == null || isBlank(category.getTitle())) {
             throw new IllegalArgumentException("A category is required");
         }
-        var official = categories.get(key(category.getTitle()));
+        var official = categories.find(category.getTitle());
         if (official == null) {
             throw new IllegalArgumentException("Unknown category '" + category.getTitle() + "'. Available: "
-                    + categories.values().stream().map(Category::getTitle).toList());
+                    + categories.findAll().stream().map(Category::getTitle).toList());
         }
         return official;
     }
@@ -277,7 +285,7 @@ public class ApplicationState {
 
     public synchronized List<Event> getEventsOf(UUID organisationId) {
         var organisation = getOrganisation(organisationId);
-        organisation.getEvents().forEach(Event::expireIfPast);
+        organisation.getEvents().forEach(this::expireStoredEvent);
         return organisation.getEvents();
     }
 
@@ -287,7 +295,7 @@ public class ApplicationState {
         if ((from == null) != (to == null)) {
             throw new IllegalArgumentException("Use both 'from' and 'to' to filter by dates");
         }
-        events.values().forEach(Event::expireIfPast);
+        events.values().forEach(this::expireStoredEvent);
         return events.values().stream()
                 .filter(e -> status == null || e.getStatus() == status)
                 .filter(e -> isBlank(category) || e.getCategory().getTitle().equalsIgnoreCase(category.trim()))
@@ -298,8 +306,16 @@ public class ApplicationState {
 
     public synchronized Event getEvent(UUID id) {
         var event = orNotFound(events.get(id), "event", id);
-        event.expireIfPast();
+        expireStoredEvent(event);
         return event;
+    }
+
+    private void expireStoredEvent(Event event) {
+        var previous = event.getStatus();
+        event.expireIfPast();
+        if (event.getStatus() != previous) {
+            storeEvent(event);
+        }
     }
 
     // new event -> PENDING until an admin accepts it
@@ -317,6 +333,8 @@ public class ApplicationState {
         }
         event.setEventId(UUID.randomUUID());
         event.setCategory(officialCategory(event.getCategory()));
+        event.setStatus(EventStatus.PENDING);
+        storeEvent(event);
         organisation.addEvent(event);
         events.put(event.getEventId(), event);
         return event;
@@ -328,6 +346,7 @@ public class ApplicationState {
         checkEventData(update);
         update.setCategory(officialCategory(update.getCategory()));
         ownerOf(event).editEvent(event, update);
+        storeEvent(event);
         return event;
     }
 
@@ -340,6 +359,7 @@ public class ApplicationState {
     public synchronized Event closeRecruitment(UUID id) {
         var event = getEvent(id);
         ownerOf(event).closeRecruitment(event);
+        storeEvent(event);
         return event;
     }
 
@@ -370,12 +390,13 @@ public class ApplicationState {
 
     // removes the event everywhere, also from the saved events of the volunteers
     private void forgetEvent(Event event) {
+        eventRepository.delete(event.getEventId());
         volunteers.values().forEach(v -> v.removeSavedEvent(event));
         events.remove(event.getEventId());
     }
 
     private Stream<Event> publishedEvents() {
-        events.values().forEach(Event::expireIfPast);
+        events.values().forEach(this::expireStoredEvent);
         return events.values().stream().filter(e -> e.getStatus() == EventStatus.PUBLISHED);
     }
 
@@ -390,12 +411,14 @@ public class ApplicationState {
     public synchronized Event acceptEvent(UUID adminId, UUID eventId) {
         var event = getEvent(eventId);
         getAdministrator(adminId).acceptEvent(event); // the domain checks that it's PENDING
+        storeEvent(event);
         return event;
     }
 
     public synchronized Event refuseEvent(UUID adminId, UUID eventId) {
         var event = getEvent(eventId);
         getAdministrator(adminId).refuseEvent(event);
+        storeEvent(event);
         return event;
     }
 
@@ -442,6 +465,30 @@ public class ApplicationState {
     void addAdministrator(Administrator administrator) {
         registerUser(administrator);
         administrators.put(administrator.getUUID(), administrator);
+    }
+
+    // Demo organisations must exist before reattaching persisted events.
+    void restoreEvents() {
+        eventRepository.initialize(events.values());
+        organisations.values().forEach(org -> org.setEvents(List.of()));
+        events.clear();
+        for (var event : eventRepository.findAll()) {
+            var owner = organisations.get(event.getOrganisationId());
+            if (owner != null) {
+                var status = event.getStatus();
+                owner.addEvent(event);
+                event.setStatus(status);
+                events.put(event.getEventId(), event);
+            }
+        }
+    }
+
+    boolean isPublished(UUID eventId) {
+        return events.containsKey(eventId) && getEvent(eventId).getStatus() == EventStatus.PUBLISHED;
+    }
+
+    private void storeEvent(Event event) {
+        eventRepository.save(event);
     }
 
     // only for DemoData: fixed id and status, also past events
