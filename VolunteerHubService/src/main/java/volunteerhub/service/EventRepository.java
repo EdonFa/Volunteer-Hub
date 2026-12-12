@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @ApplicationScoped
 public class EventRepository {
-    @Resource(lookup = "jdbc/VolunteerHub")
+    @Resource(lookup = "java:app/jdbc/VolunteerHub")
     private DataSource dataSource;
 
     void initialize(Collection<Event> demoEvents) {

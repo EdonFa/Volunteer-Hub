@@ -16,15 +16,18 @@ services:
 
   # Payara server
   payara:
-    container_name: payara-phase3
-    image: payara/server-full:7.2026.8
+    build: ./payara
+    depends_on:
+      mysql:
+        condition: service_healthy
     environment:
+      VOLUNTEERHUB_DB_PASSWORD: ${VOLUNTEERHUB_DB_PASSWORD:-volunteerhub-local}
       SECURE_ADMIN: "true"
       ADMIN_USER: "admin"
       ADMIN_PASSWORD: "admin"
     ports:
-      - "8081:8080"   # apps
-      - "4849:4848"   # admin console
+      - "127.0.0.1:${VH_HTTP_PORT:-8081}:8080"   # apps
+      - "127.0.0.1:${VH_ADMIN_PORT:-4849}:4848"   # admin console
     volumes:
       # auto deploy: maps each local war into Payara's autodeploy folder
       - ./VolunteerHubService/target/VolunteerHubService.war:/opt/payara/appserver/glassfish/domains/domain1/autodeploy/VolunteerHubService.war

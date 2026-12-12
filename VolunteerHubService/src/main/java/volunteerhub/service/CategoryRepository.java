@@ -12,7 +12,7 @@ import java.util.Locale;
 
 @ApplicationScoped
 public class CategoryRepository {
-    @Resource(lookup = "jdbc/VolunteerHub")
+    @Resource(lookup = "java:app/jdbc/VolunteerHub")
     private DataSource dataSource;
 
     void ensureTable() {
