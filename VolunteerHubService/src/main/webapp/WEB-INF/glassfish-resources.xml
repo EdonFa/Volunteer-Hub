@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN" "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<resources>
+    <jdbc-connection-pool name="java:app/VolunteerHubPool"
+                          res-type="java.sql.Driver"
+                          driver-classname="com.mysql.cj.jdbc.Driver"
+                          steady-pool-size="0">
+        <!-- Local Compose network only. -->
+        <property name="URL" value="jdbc:mysql://mysql:3306/volunteerhub?sslMode=DISABLED&amp;allowPublicKeyRetrieval=true&amp;connectTimeout=5000&amp;socketTimeout=5000"/>
+        <property name="user" value="volunteerhub"/>
+        <property name="password" value="${ENV=VOLUNTEERHUB_DB_PASSWORD}"/>
+    </jdbc-connection-pool>
+    <jdbc-resource jndi-name="java:app/jdbc/VolunteerHub" pool-name="java:app/VolunteerHubPool"/>
+</resources>

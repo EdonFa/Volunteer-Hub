@@ -13,10 +13,20 @@ VolunteerHub is a volunteering opportunity board for cultural institutions, fest
 cd VolunteerHubDomain && mvn install -DskipTests && cd ..
 cd VolunteerHubService && mvn package && cd ..
 cd VolunteerHubWebapp && mvn package && cd ..
-docker compose up -d --force-recreate
+docker compose up -d --build --force-recreate
 ```
 
-Payara deploys both wars automatically (about a minute), then open http://localhost:8080/VolunteerHubWebapp/
+Payara deploys both wars automatically (about a minute), then open http://localhost:8081/VolunteerHubWebapp/
+
+Build both WAR files before starting Compose. The Payara image includes Connector/J.
+The service WAR defines java:app/jdbc/VolunteerHub at deployment. No manual asadmin steps.
+For local demos only: set VOLUNTEERHUB_DB_PASSWORD before first startup to override
+the demo password. Keep it unchanged when reusing the MySQL volume.
+Events and categories use MySQL; accounts and preferences are still in memory.
+
+Check http://localhost:8081/VolunteerHubService/api/categories and create an event
+as marie. Restart with `docker compose restart payara`, then sign in again and
+check My events. Avoid `docker compose down -v` as it deletes the database volume.
 
 ## Demo accounts
 
