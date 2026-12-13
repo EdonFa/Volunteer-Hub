@@ -1,7 +1,9 @@
 package volunteerhub.domain;
 
 import java.util.UUID;
+import jakarta.persistence.*;
 
+@Entity
 public class Administrator extends User {
 
     public Administrator() {

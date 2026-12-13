@@ -6,14 +6,24 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import jakarta.persistence.*;
 
+@Entity
 public class Volunteer extends User {
-
+    @Embedded
     private Address address;
     private String preferredLocation;
     private LocalDate availableFrom;
     private LocalDate availableTo;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "VOLUNTEER_CATEGORY",
+            joinColumns = @JoinColumn(name = "VOLUNTEER"),
+            inverseJoinColumns = @JoinColumn(name = "CATEGORY"))
     private Set<Category> preferredCategories;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "SAVED_EVENT",
+            joinColumns = @JoinColumn(name = "VOLUNTEER"),
+            inverseJoinColumns = @JoinColumn(name = "EVENT"))
     private Set<Event> savedEvents;
 
 

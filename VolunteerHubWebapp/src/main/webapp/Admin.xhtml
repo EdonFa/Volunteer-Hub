@@ -16,7 +16,10 @@
             <p:tabView>
                 <p:tab title="Pending events">
                     <p:dataTable value="#{adminBean.pendingEvents}" var="e"
-                                 emptyMessage="No events waiting for validation.">
+                                 emptyMessage="No events waiting for validation."
+                                 paginator="true" rows="10" paginatorPosition="bottom"
+                                 paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                 currentPageReportTemplate="{totalRecords} events">
                         <p:column headerText="Title">#{e.title}</p:column>
                         <p:column headerText="Category">
                             <p:tag value="#{e.category.title}" styleClass="vh-tag"/>
@@ -41,7 +44,10 @@
                     </p:dataTable>
                 </p:tab>
                 <p:tab title="All events">
-                    <p:dataTable value="#{adminBean.allEvents}" var="e" emptyMessage="No events.">
+                    <p:dataTable value="#{adminBean.allEvents}" var="e" emptyMessage="No events."
+                                 paginator="true" rows="10" paginatorPosition="bottom"
+                                 paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                 currentPageReportTemplate="{totalRecords} events">
                         <p:column headerText="Title">#{e.title}</p:column>
                         <p:column headerText="City">#{e.location.city}</p:column>
                         <p:column headerText="Dates" style="width:200px; white-space:nowrap">
@@ -64,7 +70,10 @@
                     </p:dataTable>
                 </p:tab>
                 <p:tab title="Accounts">
-                    <p:dataTable value="#{adminBean.accounts}" var="u" emptyMessage="No accounts.">
+                    <p:dataTable value="#{adminBean.accounts}" var="u" emptyMessage="No accounts."
+                                 paginator="true" rows="10" paginatorPosition="bottom"
+                                 paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                                 currentPageReportTemplate="{totalRecords} accounts">
                         <p:column headerText="Name">#{u.fullName}</p:column>
                         <p:column headerText="Username">#{u.username}</p:column>
                         <p:column headerText="Type">#{adminBean.typeOf(u)}</p:column>

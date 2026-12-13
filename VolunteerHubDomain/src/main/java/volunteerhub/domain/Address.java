@@ -1,5 +1,8 @@
 package volunteerhub.domain;
 
+import jakarta.persistence.*;
+
+@Embeddable
 public class Address {
 
     private String street;

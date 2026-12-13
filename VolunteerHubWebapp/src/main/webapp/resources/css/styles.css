@@ -113,3 +113,16 @@ a.ui-button, a.vh-btn { text-decoration: none !important; }
 
 /* small text links (Sign up / Log in) in our teal instead of the default blue */
 .vh-meta a { color: #1F6B75; font-weight: 600; }
+
+/* pagination (p:dataTable and p:dataView) */
+body .ui-paginator { background: transparent !important; border: none !important; padding: 10px 0; }
+body .ui-paginator .ui-paginator-pages .ui-paginator-page.ui-state-active {
+    background: #1F6B75 !important; color: #fff !important; border-color: #1F6B75 !important; }
+body .ui-paginator .ui-paginator-current { color: #6B6B6B; }
+
+/* Home: p:dataView shows our cards as they were, without its own frame or header */
+body .vh-dataview, body .vh-dataview .ui-dataview-content {
+    background: transparent !important; border: none !important; padding: 0 !important; }
+body .vh-dataview .ui-dataview-header { display: none !important; }
+body .vh-dataview .ui-dataview-list-container { list-style: none; margin: 0; padding: 0; }
+body .vh-dataview .ui-dataview-row { border: none !important; padding: 0 !important; background: transparent !important; }

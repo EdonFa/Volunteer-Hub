@@ -1,19 +1,25 @@
 package volunteerhub.domain;
 
+import jakarta.persistence.*;
+
 import java.util.Objects;
 import java.util.UUID;
 
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public class User {
 
     // pieces of data every User object holds and its type
     // private so that other classes can’t change the data directly, only through User method
-
+    @Id
+    @Column(name = "UUID", updatable = false, nullable = false)
     private UUID uuid;
     private String firstName;
     private String lastName;
     private String username;
     private String password;
     private String email;
+    @Enumerated(EnumType.STRING)
     private AccountStatus status;
 
 

@@ -3,12 +3,15 @@ package volunteerhub.domain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import jakarta.persistence.*;
 
+@Entity
 public class Organisation extends User {
 
     private String organisationName;
     private String phoneNumber;
     private String websiteUrl;
+    @Transient
     private List<Event> events;
 
     public Organisation() {

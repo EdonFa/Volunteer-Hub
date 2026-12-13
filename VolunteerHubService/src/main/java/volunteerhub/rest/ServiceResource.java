@@ -19,7 +19,7 @@ public class ServiceResource {
     @Path("/reset")
     @Produces(MediaType.TEXT_PLAIN)
     public String reset() {
-        state.init();
+        state.reset();
         return "VolunteerHub service was reset at " + LocalDateTime.now().withNano(0);
     }
 

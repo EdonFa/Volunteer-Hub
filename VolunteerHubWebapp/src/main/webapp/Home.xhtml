@@ -25,7 +25,12 @@
                                  styleClass="ui-button-outlined"/>
             </div>
 
-            <ui:repeat value="#{homeBean.events}" var="e">
+            <p:dataView value="#{homeBean.events}" var="e" layout="list" styleClass="vh-dataview"
+                        emptyMessage=""
+                        paginator="true" rows="10" paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                        currentPageReportTemplate="{totalRecords} events">
+            <p:dataViewListItem>
                 <div class="vh-card vh-event">
                     <div>
                         <div class="vh-event-title">#{e.title}</div>
@@ -55,7 +60,8 @@
                         </h:link>
                     </div>
                 </div>
-            </ui:repeat>
+            </p:dataViewListItem>
+            </p:dataView>
 
             <h:panelGroup rendered="#{empty homeBean.events}">
                 <div class="vh-card">No events match these filters.</div>

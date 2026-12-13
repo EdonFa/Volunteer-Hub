@@ -1,8 +1,12 @@
 package volunteerhub.service;
 
 import jakarta.annotation.PostConstruct;
-import jakarta.inject.Inject;
+import jakarta.annotation.Resource;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import jakarta.transaction.Transactional;
+import jakarta.transaction.UserTransaction;
 import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotAuthorizedException;
@@ -14,57 +18,145 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Stream;
 
-// Categories and events live in MySQL; accounts are still held in memory.
+// all domain objects are persisted in MySQL with JPA (same idea as ApplicationState in StudyBuddy):
+// the maps keep the objects in memory for fast reading, they are loaded from the database at startup,
+// and every change is also written to the database with em.merge / em.remove
 // only one instance (@ApplicationScoped) shared by all resources with @Inject
 // the rules that need all the objects are here (unique username, category exists etc),
 // the rules on one object stay in the domain
 // synchronized because several requests can come at the same time
+// @Transactional on the class: every public method runs in a database transaction
 
 @ApplicationScoped
+@Transactional
 public class ApplicationState {
 
     private Map<UUID, Organisation> organisations;
     private Map<UUID, Volunteer> volunteers;
     private Map<UUID, Administrator> administrators;
     private Map<UUID, Event> events;
+    private Map<String, Category> categories;     // title in lower case -> category
     private Map<String, UUID> usernames;          // username in lower case -> id
     private Map<String, UUID> organisationNames;  // same for organisation names
-    @Inject
-    private CategoryRepository categories;
-    @Inject
-    private EventRepository eventRepository;
+
+    @PersistenceContext
+    private EntityManager em;
+
+    // used only at startup: @Transactional does not apply to @PostConstruct
+    @Resource
+    private UserTransaction utx;
 
     @PostConstruct
     public synchronized void init() {
+        clearObjects();
+        loadFromDatabase();
+        if (usernames.isEmpty()) {   // empty database (first start): add the demo data
+            try {
+                utx.begin();
+                DemoData.populate(this);
+                BulkData.populate(this, Utils.hashPassword("password"));
+                utx.commit();
+            } catch (Exception e) {
+                try {
+                    utx.rollback();
+                } catch (Exception ignored) {
+                }
+                throw new IllegalStateException("Could not save the demo data", e);
+            }
+        }
+    }
+
+    // /service/reset: empties the tables and adds the demo data again
+    public synchronized void reset() {
+        clearObjects();
+        clearTables();
+        DemoData.populate(this);
+        BulkData.populate(this, Utils.hashPassword("password"));
+    }
+
+    private void clearObjects() {
         organisations = new LinkedHashMap<>();
         volunteers = new LinkedHashMap<>();
         administrators = new LinkedHashMap<>();
         events = new LinkedHashMap<>();
+        categories = new LinkedHashMap<>();
         usernames = new HashMap<>();
         organisationNames = new HashMap<>();
-        categories.ensureTable();
-        DemoData.populate(this);
+    }
+
+    private void clearTables() {
+        em.createNativeQuery("SET FOREIGN_KEY_CHECKS = 0").executeUpdate();
+        for (var table : List.of("SAVED_EVENT", "VOLUNTEER_CATEGORY", "EVENT", "VOLUNTEER", "ORGANISATION",
+                "ADMINISTRATOR", "USER", "CATEGORY")) {
+            em.createNativeQuery("DELETE FROM `" + table + "`").executeUpdate();
+        }
+        em.createNativeQuery("SET FOREIGN_KEY_CHECKS = 1").executeUpdate();
+        em.getEntityManagerFactory().getCache().evictAll();   // JPA must forget the deleted objects
+    }
+
+    // reads every table and rebuilds the maps
+    private void loadFromDatabase() {
+        for (var category : em.createQuery("SELECT c FROM Category c", Category.class).getResultList()) {
+            categories.put(key(category.getTitle()), category);
+        }
+        for (var admin : em.createQuery("SELECT a FROM Administrator a", Administrator.class).getResultList()) {
+            administrators.put(admin.getUUID(), admin);
+            usernames.put(key(admin.getUsername()), admin.getUUID());
+        }
+        for (var org : em.createQuery("SELECT o FROM Organisation o", Organisation.class).getResultList()) {
+            org.setEvents(null);
+            organisations.put(org.getUUID(), org);
+            usernames.put(key(org.getUsername()), org.getUUID());
+            organisationNames.put(key(org.getOrganisationName()), org.getUUID());
+        }
+        // the list of events of an organisation is not a column: we rebuild it with EVENT.ORGANISATIONID
+        for (var event : em.createQuery("SELECT e FROM Event e ORDER BY e.startDate", Event.class).getResultList()) {
+            var owner = organisations.get(event.getOrganisationId());
+            if (owner != null) {
+                var status = event.getStatus();
+                owner.addEvent(event);          // addEvent sets PENDING, so we put the real status back
+                event.setStatus(status);
+                event.setCategory(categories.get(key(event.getCategory().getTitle())));
+                events.put(event.getEventId(), event);
+            }
+        }
+        for (var volunteer : em.createQuery("SELECT v FROM Volunteer v", Volunteer.class).getResultList()) {
+            // use the same objects as in the maps, so a change of an event is seen everywhere
+            volunteer.setPreferredCategories(volunteer.getPreferredCategories().stream()
+                    .map(c -> categories.get(key(c.getTitle()))).filter(Objects::nonNull).toList());
+            volunteer.setSavedEvents(volunteer.getSavedEvents().stream()
+                    .map(e -> events.get(e.getEventId())).filter(Objects::nonNull).toList());
+            volunteers.put(volunteer.getUUID(), volunteer);
+            usernames.put(key(volunteer.getUsername()), volunteer.getUUID());
+        }
     }
 
     public synchronized List<Category> getCategories() {
-        return categories.findAll();
+        return new ArrayList<>(categories.values());
     }
 
     public synchronized Category addCategory(Category category) {
         if (category == null || isBlank(category.getTitle())) {
             throw new IllegalArgumentException("A category must have a title");
         }
-        if (categories.insert(category.getTitle().trim(), category.getDescription())) {
-            return new Category(category.getTitle().trim(), category.getDescription());
-        } else {
+        if (categories.containsKey(key(category.getTitle()))) {
             throw conflict("The category '" + category.getTitle() + "' already exists");
         }
-
+        var newCategory = new Category(category.getTitle().trim(), category.getDescription());
+        em.persist(newCategory);
+        categories.put(key(newCategory.getTitle()), newCategory);
+        return newCategory;
     }
 
+    // only for DemoData
     Category ensureDemoCategory(Category category) {
-        categories.insert(category.getTitle(), category.getDescription());
-        return categories.find(category.getTitle());
+        var existing = categories.get(key(category.getTitle()));
+        if (existing != null) {
+            return existing;
+        }
+        em.persist(category);
+        categories.put(key(category.getTitle()), category);
+        return category;
     }
 
     // takes the category from our list so "music" and "Music " are the same, 400 if unknown
@@ -72,16 +164,22 @@ public class ApplicationState {
         if (category == null || isBlank(category.getTitle())) {
             throw new IllegalArgumentException("A category is required");
         }
-        var official = categories.find(category.getTitle());
+        var official = categories.get(key(category.getTitle()));
         if (official == null) {
             throw new IllegalArgumentException("Unknown category '" + category.getTitle() + "'. Available: "
-                    + categories.findAll().stream().map(Category::getTitle).toList());
+                    + categories.values().stream().map(Category::getTitle).toList());
         }
         return official;
     }
 
     // checks for every new account: unique username, password hashed with BCrypt, status ACTIVE
     private void registerUser(User user) {
+        registerUser(user, true);
+    }
+
+    // hashPassword = false only for BulkData: its password is already hashed once for all
+    // (hashing 2000 passwords with BCrypt would take minutes)
+    private void registerUser(User user, boolean hashPassword) {
         if (user == null) {
             throw new IllegalArgumentException("The request body is empty");
         }
@@ -101,7 +199,9 @@ public class ApplicationState {
         }
         user.setUUID(id);
         user.setStatus(AccountStatus.ACTIVE);
-        user.setPassword(Utils.hashPassword(user.getPassword()));
+        if (hashPassword) {
+            user.setPassword(Utils.hashPassword(user.getPassword()));
+        }
         usernames.put(key(user.getUsername()), id);
     }
 
@@ -168,10 +268,20 @@ public class ApplicationState {
     }
 
     public synchronized Volunteer addVolunteer(Volunteer volunteer) {
-        registerUser(volunteer);
+        return addVolunteer(volunteer, true);
+    }
+
+    // only for BulkData
+    Volunteer importVolunteer(Volunteer volunteer) {
+        return addVolunteer(volunteer, false);
+    }
+
+    private Volunteer addVolunteer(Volunteer volunteer, boolean hashPassword) {
+        registerUser(volunteer, hashPassword);
         volunteer.setPreferredCategories(officialCategories(volunteer.getPreferredCategories()));
         volunteer.setSavedEvents(null); // saved events only with the save action
         volunteers.put(volunteer.getUUID(), volunteer);
+        em.merge(volunteer);
         return volunteer;
     }
 
@@ -182,11 +292,13 @@ public class ApplicationState {
         var oldUsername = volunteer.getUsername();
         volunteer.replaceWith(update);
         renameUser(volunteer, oldUsername);
+        em.merge(volunteer);
         return volunteer;
     }
 
     public synchronized void removeVolunteer(UUID id) {
         var volunteer = getVolunteer(id);
+        removeFromDatabase(Volunteer.class, id);
         volunteers.remove(id);
         usernames.remove(key(volunteer.getUsername()));
     }
@@ -198,12 +310,14 @@ public class ApplicationState {
             throw conflict("Only a published event can be saved, but its status is " + event.getStatus());
         }
         volunteer.saveEvent(event);
+        em.merge(volunteer);
         return volunteer;
     }
 
     public synchronized Volunteer removeSavedEvent(UUID volunteerId, UUID eventId) {
         var volunteer = getVolunteer(volunteerId);
         volunteer.removeSavedEvent(getEvent(eventId));
+        em.merge(volunteer);
         return volunteer;
     }
 
@@ -239,6 +353,15 @@ public class ApplicationState {
     }
 
     public synchronized Organisation addOrganisation(Organisation organisation) {
+        return addOrganisation(organisation, true);
+    }
+
+    // only for BulkData
+    Organisation importOrganisation(Organisation organisation) {
+        return addOrganisation(organisation, false);
+    }
+
+    private Organisation addOrganisation(Organisation organisation, boolean hashPassword) {
         if (organisation == null || isBlank(organisation.getOrganisationName())) {
             throw new IllegalArgumentException("An organisation name is required");
         }
@@ -248,10 +371,11 @@ public class ApplicationState {
         if (organisationNames.containsKey(key(organisation.getOrganisationName()))) {
             throw conflict("The organisation '" + organisation.getOrganisationName() + "' already exists");
         }
-        registerUser(organisation);
+        registerUser(organisation, hashPassword);
         organisation.setEvents(null); // events are added with POST /events
         organisations.put(organisation.getUUID(), organisation);
         organisationNames.put(key(organisation.getOrganisationName()), organisation.getUUID());
+        em.merge(organisation);
         return organisation;
     }
 
@@ -271,6 +395,7 @@ public class ApplicationState {
         renameUser(organisation, oldUsername);
         organisationNames.remove(key(oldName));
         organisationNames.put(key(organisation.getOrganisationName()), id);
+        em.merge(organisation);
         return organisation;
     }
 
@@ -278,6 +403,7 @@ public class ApplicationState {
     public synchronized void removeOrganisation(UUID id) {
         var organisation = getOrganisation(id);
         organisation.getEvents().forEach(this::forgetEvent);
+        removeFromDatabase(Organisation.class, id);
         organisations.remove(id);
         usernames.remove(key(organisation.getUsername()));
         organisationNames.remove(key(organisation.getOrganisationName()));
@@ -334,9 +460,9 @@ public class ApplicationState {
         event.setEventId(UUID.randomUUID());
         event.setCategory(officialCategory(event.getCategory()));
         event.setStatus(EventStatus.PENDING);
-        storeEvent(event);
         organisation.addEvent(event);
         events.put(event.getEventId(), event);
+        storeEvent(event);
         return event;
     }
 
@@ -390,8 +516,14 @@ public class ApplicationState {
 
     // removes the event everywhere, also from the saved events of the volunteers
     private void forgetEvent(Event event) {
-        eventRepository.delete(event.getEventId());
-        volunteers.values().forEach(v -> v.removeSavedEvent(event));
+        for (var volunteer : volunteers.values()) {
+            if (volunteer.getSavedEvents().contains(event)) {
+                volunteer.removeSavedEvent(event);
+                em.merge(volunteer);
+            }
+        }
+        em.flush();   // the rows in SAVED_EVENT must be gone before the event is deleted
+        removeFromDatabase(Event.class, event.getEventId());
         events.remove(event.getEventId());
     }
 
@@ -432,6 +564,7 @@ public class ApplicationState {
         var admin = getAdministrator(adminId);
         var user = getManagedUser(userId);
         admin.suspendAccount(user);
+        em.merge(user);
         return user;
     }
 
@@ -439,6 +572,7 @@ public class ApplicationState {
         var admin = getAdministrator(adminId);
         var user = getManagedUser(userId);
         admin.reactivateAccount(user);
+        em.merge(user);
         return user;
     }
 
@@ -465,22 +599,7 @@ public class ApplicationState {
     void addAdministrator(Administrator administrator) {
         registerUser(administrator);
         administrators.put(administrator.getUUID(), administrator);
-    }
-
-    // Demo organisations must exist before reattaching persisted events.
-    void restoreEvents() {
-        eventRepository.initialize(events.values());
-        organisations.values().forEach(org -> org.setEvents(List.of()));
-        events.clear();
-        for (var event : eventRepository.findAll()) {
-            var owner = organisations.get(event.getOrganisationId());
-            if (owner != null) {
-                var status = event.getStatus();
-                owner.addEvent(event);
-                event.setStatus(status);
-                events.put(event.getEventId(), event);
-            }
-        }
+        em.merge(administrator);
     }
 
     boolean isPublished(UUID eventId) {
@@ -488,7 +607,15 @@ public class ApplicationState {
     }
 
     private void storeEvent(Event event) {
-        eventRepository.save(event);
+        em.merge(event);
+    }
+
+    // finds the row in the database and deletes it
+    private <T> void removeFromDatabase(Class<T> type, UUID id) {
+        var managed = em.find(type, id);
+        if (managed != null) {
+            em.remove(managed);
+        }
     }
 
     // only for DemoData: fixed id and status, also past events
@@ -498,6 +625,7 @@ public class ApplicationState {
         getOrganisation(event.getOrganisationId()).addEvent(event);
         event.setStatus(status);
         events.put(event.getEventId(), event);
+        storeEvent(event);
     }
 
     private static String key(String text) {

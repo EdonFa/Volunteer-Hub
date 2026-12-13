@@ -3,19 +3,27 @@ package volunteerhub.domain;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
+import jakarta.persistence.*;
 
+@Entity
 public class Event {
 
+    @Id
     private UUID eventId;
     private UUID organisationId;
     private String title;
+    @Column(length = 2000)
     private String description;
+    @Embedded
     private Address location;
     private LocalDate startDate;
     private LocalDate endDate;
+    @ManyToOne
     private Category category;
     private int volunteersNeeded;
+    @Column(length = 500)
     private String recruitmentLink;
+    @Enumerated(EnumType.STRING)
     private EventStatus status;
 
     public Event() {

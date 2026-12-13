@@ -1,10 +1,13 @@
 package volunteerhub.domain;
 
 import java.util.Objects;
+import jakarta.persistence.*;
 
+@Entity
 public class Category {
-
+    @Id
     private String title;
+    @Column(length = 1000)
     private String description;
 
     public Category() {

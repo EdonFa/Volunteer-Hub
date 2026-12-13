@@ -104,8 +104,6 @@ final class DemoData {
                 LocalDate.of(2027, 4, 2), LocalDate.of(2027, 4, 10),
                 music, 700, "https://cullyjazz.ch/fr/benevoles"), EventStatus.CLOSED);
 
-        state.restoreEvents();
-
         // Léa likes music and theatre, she already saved Les Urbaines
         // so Antigel is recommended to her
         var lea = new Volunteer(LEA, "Léa", "Martin", "lea.martin@mail.ch", "lea", PASSWORD,
